@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ghar Hisaab</title>
+<meta name="claude:search" content="A household expense book for a homemaker. Record home, children’s and personal spending, see totals and a pie chart, and download a monthly or yearly PDF report. Also a family budget tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--ink:#3b2417;--mute:#6d4c38;--bg:#fbf3e6;--glass:rgba(255,255,255,.55);--field:rgba(255,255,255,.72);--edge:rgba(255,255,255,.9);--line:rgba(140,90,50,.18);--glow:.55;--menu:#fff}
+:root[data-theme=dark]{color-scheme:dark;--ink:#fbeedc;--mute:#d9c2a5;--bg:#211710;--glass:rgba(62,43,29,.58);--field:rgba(32,21,13,.65);--edge:rgba(255,255,255,.22);--line:rgba(255,255,255,.14);--glow:.38;--menu:#34251a}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Mukta,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:var(--glow);background:radial-gradient(circle at 10% 12%,#c8643c,transparent 42%),radial-gradient(circle at 92% 38%,#e5a83b,transparent 42%),radial-gradient(circle at 28% 92%,#7f9c6c,transparent 45%)}
+main{max-width:680px;margin:auto;padding:8px 14px 110px}
+h1,h2,h3{font-family:Fraunces,serif;margin:8px 0;line-height:1.25}
+.box,.hero,main>h1,nav{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 10px 30px rgba(110,60,20,.16);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.box,.hero{border-radius:20px;padding:0 16px 16px;margin-top:16px}
+.box>h2:first-child,.box>h3:first-child,.hero>h1:first-child{margin:0 -16px 12px;padding:10px 16px;font-size:1.1rem;border-bottom:1px solid var(--line);background:var(--glass);border-radius:19px 19px 0 0}
+.box>h2:first-child::before,.box>h3:first-child::before,.hero>h1:first-child::before,main>h1::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#c8643c;box-shadow:17px 0 #e5a83b,34px 0 #7f9c6c;margin-right:46px}
+main>h1{border-radius:16px;padding:10px 16px;font-size:1.35rem}
+table{width:100%;border-collapse:collapse}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+td,th{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td+td,th+th{text-align:right;white-space:nowrap}
+input,select,button{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--edge);outline-offset:2px;border-radius:14px;padding:10px 12px;width:100%;margin-top:8px;box-shadow:inset 0 1px 0 var(--edge),inset 0 0 0 1px var(--line)}
+option{background:var(--menu);color:var(--ink)}
+:focus-visible{outline:2px solid #7f9c6c}
+button{cursor:pointer;font-weight:600;color:#fff;background:linear-gradient(120deg,#a94c2a,#8a5a17,#54704a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 14px rgba(120,60,20,.28)}
+button.small{width:auto;padding:3px 12px;margin:0 0 0 8px;color:var(--ink);background:var(--field)}
+button.mood{color:var(--ink);background:var(--field)}
+button.mood[aria-pressed=true]{color:#fff;background:linear-gradient(120deg,#a94c2a,#8a5a17)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:652px;margin:auto;display:flex;gap:3px;padding:6px;border-radius:22px}
+nav:empty{display:none}
+nav button{margin:0;padding:10px 2px;color:var(--ink);background:none;border-color:transparent;box-shadow:none}
+nav button[aria-current=page]{color:#fff;background:linear-gradient(120deg,#a94c2a,#8a5a17)}
+svg{display:block;width:200px;margin:12px auto}
+.mute{color:var(--mute)}
+main>.mute{padding:6px 8px 0}
+
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle,var(--line) 1.5px,transparent 2px) 0 0/26px 26px}
+nav svg,.hero svg.art{width:26px;height:26px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button{font-size:.85rem;line-height:1.2}
+.hero{position:relative;overflow:hidden}
+.hero svg.art{position:absolute;right:14px;bottom:10px;width:76px;height:76px;stroke:#c8643c}
+.hero p,.hero #clock,.hero label{position:relative;padding-right:70px}
+.art .smoke{animation:smoke 3s ease-in-out infinite}
+.drift{position:fixed;z-index:-1;bottom:-40px;font-size:22px;opacity:.55;pointer-events:none;animation:drift 22s linear infinite}
+.pop{position:fixed;z-index:30;pointer-events:none;font-size:20px;animation:pop .9s ease-out forwards}
+button{transition:transform .15s}button:hover{transform:translateY(-2px)}button:active{transform:scale(.94)}
+nav button[aria-current=page] svg{animation:wig .7s}
+.enter>*{animation:rise .45s ease-out both}
+@keyframes smoke{0%,100%{opacity:.2;transform:translateY(2px)}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes drift{to{transform:translateY(-110vh) rotate(360deg)}}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(60deg);opacity:0}}
+@keyframes wig{25%{transform:rotate(-14deg)}60%{transform:rotate(12deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.drift,.pop{display:none}}
+
+body::before{background:radial-gradient(circle at 10% 12%,color-mix(in srgb,var(--c1,#c8643c) 70%,var(--bg)),transparent 42%),radial-gradient(circle at 92% 38%,color-mix(in srgb,var(--c2,#e5a83b) 70%,var(--bg)),transparent 42%),radial-gradient(circle at 28% 92%,color-mix(in srgb,var(--c3,#7f9c6c) 70%,var(--bg)),transparent 45%)}
+.box,.hero,main>h1,nav{background-image:linear-gradient(color-mix(in srgb,var(--c1,#c8643c) 13%,transparent),color-mix(in srgb,var(--c2,#e5a83b) 13%,transparent))}
+#shade{width:30px;height:30px;padding:0;margin:0 0 0 8px;border-radius:50%;vertical-align:middle;background:conic-gradient(#c8643c,#e5a83b,#7f9c6c,#4f8fc0,#9b6bff,#e0699f,#c8643c);border:2px solid var(--edge)}
+#shades{margin-top:8px;text-align:left}
+#shades .sw{width:auto;flex:1;min-width:90px;color:#fff;text-shadow:0 1px 3px #000}
+#shades input{height:44px;padding:4px}
+</style></head><body>
+<div style="max-width:640px;margin:auto;padding:10px 16px 0;text-align:right"><button class="small" id="theme"></button><button id="shade" aria-label="Choose color shade" aria-expanded="false"></button><div id="shades" class="box" hidden><h3>Pick your shade</h3><div class="row" id="swatches"></div><label>Or choose any color<input type="color" id="custom" value="#c8643c"></label></div></div>
+<main id="m"></main><nav id="n"></nav>
+<script>
+(()=>{const P={Terracotta:['#c8643c','#e5a83b','#7f9c6c'],Rose:['#d0587e','#f2a2b8','#c9825f'],Sage:['#5f8f5a','#a9bf7a','#d9b56b'],Sky:['#3f86bd','#7cc4d8','#a7b8e8'],Lavender:['#8a68c9','#c59be0','#e59ac0'],Haldi:['#d99a12','#f0c94a','#d9702f']};
+const root=document.documentElement,box=document.getElementById('shades'),dot=document.getElementById('shade'),pick=document.getElementById('custom'),row=document.getElementById('swatches');
+const apply=(c,keep)=>{c.forEach((v,i)=>root.style.setProperty('--c'+(i+1),v));pick.value=c[0];if(keep)try{localStorage.setItem('gharShade',JSON.stringify(c))}catch(e){}};
+for(const [name,c] of Object.entries(P)){const b=document.createElement('button');b.type='button';b.className='sw';b.textContent=name;b.style.background=`linear-gradient(120deg,${c.join(',')})`;b.onclick=()=>apply(c,true);row.append(b)}
+dot.onclick=()=>{box.hidden=!box.hidden;dot.setAttribute('aria-expanded',!box.hidden)};
+pick.oninput=()=>apply([pick.value,pick.value,pick.value],true);
+try{const c=JSON.parse(localStorage.getItem('gharShade'));if(c)apply(c)}catch(e){}})();
+</script>
+<script>
+(()=>{const svg=(d,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON={start:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',home:'<ellipse cx="6" cy="6" rx="2.6" ry="3.6" transform="rotate(-45 6 6)"/><ellipse cx="18" cy="6" rx="2.6" ry="3.6" transform="rotate(45 18 6)"/><path d="M8.5 8.5L19 20M15.5 8.5L5 20"/>',kids:'<ellipse cx="12" cy="9" rx="6" ry="7"/><path d="M12 16c-2 2 2 3 0 6"/>',self:'<circle cx="12" cy="12" r="3"/><path d="M12 9c-4-8 4-8 0 0M15 12c8-4 8 4 0 0M12 15c4 8-4 8 0 0M9 12c-8 4-8-4 0 0"/>',report:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/>'};
+const n=document.getElementById('n'),m=document.getElementById('m');
+new MutationObserver(()=>n.querySelectorAll('button').forEach(b=>b.insertAdjacentHTML('afterbegin',svg(ICON[b.dataset.v]||'')+'<br>'))).observe(n,{childList:true});
+new MutationObserver(()=>{const h=m.querySelector('.hero');if(h&&!h.querySelector('.art'))h.insertAdjacentHTML('beforeend',svg('<path d="M3 12l9-8 9 8M5 11v10h14V11M9 21v-6h6v6M16 7V4h2v5"/><path class="smoke" d="M17 2.5c-1-1 1-1 0-2"/>','art'))}).observe(m,{childList:true});
+const add=(c,t,style)=>{const e=document.createElement('span');e.className=c;e.textContent=t;e.setAttribute('aria-hidden','true');Object.assign(e.style,style);document.body.append(e);return e};
+['🍃','🌼','🥄','☕','🍃','🌸'].forEach((t,i)=>add('drift',t,{left:(6+i*17)+'%',animationDelay:(-i*3.7)+'s'}));
+const SETS={home:['🥄','🍲','🥕'],kids:['🎈','✏️','⭐'],self:['🌸','✨','💐'],report:['📒','✨','🌼'],start:['🏡','☕','🌼']};let cur='start';
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+if(b.dataset.a==='go'){cur=b.dataset.v;m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');setTimeout(()=>m.classList.remove('enter'),600)}
+const r=b.getBoundingClientRect(),set=SETS[cur],count=b.dataset.a==='add'?12:5;
+for(let i=0;i<count;i++){const e=add('pop',set[i%3],{left:(ev.clientX||r.x+r.width/2)+'px',top:(ev.clientY||r.y)+'px'});e.style.setProperty('--x',(Math.random()*140-70)+'px');e.style.setProperty('--y',(-30-Math.random()*90)+'px');setTimeout(()=>e.remove(),900)}},true)})();
+</script>
+<script>
+new MutationObserver(()=>{const m=document.getElementById('m'),h=m.querySelector('h1');m.querySelectorAll('.box').forEach(b=>{if(!b.querySelector(':scope>h2:first-child,:scope>h3:first-child')){const t=document.createElement('h3');t.textContent=h?h.textContent:'Ghar Hisaab';b.prepend(t)}})}).observe(document.getElementById('m'),{childList:true});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const themeBtn=document.getElementById('theme');
+function setTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==='dark'?'Light mode':'Dark mode'}
+let theme='light';try{theme=localStorage.getItem('gharTheme')||'light'}catch(e){}
+setTheme(theme);
+themeBtn.onclick=()=>{theme=theme==='dark'?'light':'dark';setTheme(theme);try{localStorage.setItem('gharTheme',theme)}catch(e){}};
+const KEY='gharHisaab';
+let D={name:'',moods:{},kids:[],count:0,entries:[],cats:{
+home:['Electricity (current) bill','Water bill','Staff salary','Maids','Vegetables','Groceries','Flour','Milk','Cleaning supplies','Gardener','Repairs','Miscellaneous'],
+kids:['Transport','Tuition','Extracurricular activities','Miscellaneous'],
+self:['Skin care','Makeup','Shopping','Food','Parties','Trips','Miscellaneous']}};
+try{Object.assign(D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+let ready=false,sent={},pending=0,writes=0,failed=false,queue=Promise.resolve(),status='Loading your saved data…';
+const col=null,sb=window.supabase&&window.supabase.createClient('https://zsjeoidwvaueoodrshxr.supabase.co','sb_publishable_yVyrypXMueuvxN_kI48EuQ_BhINLuRI');
+let uid=null;
+const docs=()=>{const o={profile:{name:D.name,moods:D.moods,kids:D.kids,count:D.count,cats:D.cats}};D.entries.forEach(e=>o['e-'+e.id]=e);return o};
+const norm=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);
+const check=r=>{if(r.error)throw r.error;return r};
+function send(job){
+ pending++;writes++;status='Saving…';
+ queue=queue.then(job).then(()=>{if(!--pending&&!failed){status='All entries saved.';try{localStorage.removeItem(KEY)}catch(e){}}note()})
+ .catch(()=>{pending--;failed=true;status='Not saved. Check your internet, keep this page open and tap Retry.';note()});
+}
+function save(){
+ if(!uid)return;failed=false;
+ const o=docs();
+ for(const [k,v] of Object.entries(o)){
+  const j=norm(v);if(sent[k]===j)continue;const data=JSON.parse(j);
+  send(async()=>{check(await sb.from('ghar_docs').upsert({user_id:uid,id:k,data},{onConflict:'user_id,id'}));sent[k]=j});
+ }
+ for(const k of Object.keys(sent))if(!o[k])send(async()=>{check(await sb.from('ghar_docs').delete().eq('user_id',uid).eq('id',k));delete sent[k]});
+}
+function note(){const n=$('status');if(n)n.textContent=status;const r=$('retry');if(r)r.hidden=!failed}
+async function pull(){
+ if(pending||failed)return;
+ const at=writes;let rows=[];
+ for(let i=0;;i+=1000){const r=check(await sb.from('ghar_docs').select('id,data').order('id').range(i,i+999));rows=rows.concat(r.data);if(r.data.length<1000)break}
+ if(at!==writes)return;
+ const before=norm(docs()),old=ready?[]:D.entries;
+ sent={};const entries=[];
+ rows.forEach(r=>{sent[r.id]=norm(r.data);if(r.id==='profile')Object.assign(D,r.data);else entries.push(r.data)});
+ D.entries=entries.concat(old.filter(e=>!sent['e-'+e.id]));
+ const first=!ready;ready=true;
+ if(first){status='All entries saved.';if(D.name)save()}
+ if(first||(before!==norm(docs())&&!/INPUT|SELECT/.test(document.activeElement.tagName)))render();
+}
+function login(msg=''){
+ $('n').innerHTML='';
+ $('m').innerHTML=`<div class="hero"><h1>Ghar Hisaab</h1><p>Sign in to see your entries on any device.</p></div><div class="box"><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password (6 or more characters)<input id="pass" type="password" autocomplete="current-password"></label><button data-x="in">Sign in</button><button data-x="up">Create account</button><p role="alert">${esc(msg)}</p></div>`;
+}
+async function load(){
+ if(!sb){status='Could not connect. Check your internet and reload.';return render()}
+ try{
+  const {data}=await sb.auth.getSession();
+  if(!data.session)return login();
+  uid=data.session.user.id;await pull();
+  const again=()=>{if(!document.hidden)pull().catch(()=>{})};
+  setInterval(again,30000);document.addEventListener('visibilitychange',again);
+ }catch(e){status='Could not load your data. Check your internet and reload.';render()}
+}
+document.addEventListener('click',async e=>{
+ const x=e.target.dataset.x;if(!x)return;
+ if(x==='out'){if((pending||failed)&&!confirm('Some entries are not saved yet. Sign out anyway?'))return;await sb.auth.signOut();return location.reload()}
+ const cred={email:$('email').value.trim(),password:$('pass').value};
+ const r=x==='up'?await sb.auth.signUp(cred):await sb.auth.signInWithPassword(cred);
+ if(r.error)return login(r.error.message);
+ if(!r.data.session)return login('Check your email to confirm, then sign in.');
+ location.reload();
+});
+addEventListener('beforeunload',e=>{if(pending||failed)e.preventDefault()});
+const LINES=['Small savings, written daily, become big ones.','Joke: Why did the tomato blush? It saw the salad dressing.','You run a whole home. That is real work.','Joke: My wallet is like an onion. Opening it makes me cry.','Take ten minutes for yourself today. You count too.','Joke: Why did the broom arrive late? It over-swept.','One thing done well is enough for a start.','Joke: I told the fridge a secret. It kept it cool.','Rest is part of the work, not a break from it.','Joke: Why don’t eggs tell jokes? They might crack up.','Ask for help. Strong people do it too.','Joke: The roti went to the doctor because it felt crumbly.','Progress matters more than a spotless floor.','Joke: What did one plate say to the other? Dinner is on me.','Drink some water and stretch. The chores will wait.','Joke: Why did the banana go to the doctor? It wasn’t peeling well.','Your care is felt, even when nobody says it.','Joke: The milk boils over only when you look away. It is shy.','It is all right to say no today.','Joke: Why was the maths book sad? It had too many problems.','A calm morning starts with one small plan.','Joke: What do you call a sleeping bull? A bulldozer.','Be as kind to yourself as you are to your family.','Joke: The clock was hungry, so it went back four seconds.','Learn one new thing this week, just for you.','Joke: Why did the cookie see a doctor? It felt crummy.','Every entry you write makes next month easier.','Joke: Lost socks are on holiday, and they did not invite pairs.','Celebrate the little wins.','Joke: Why can’t a bicycle stand up? It is two tyred.'];
+const daily=()=>LINES[Math.floor(new Date(today())/864e5)%LINES.length];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'₹'+n.toLocaleString('en-IN');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const sum=a=>Math.round(a.reduce((t,e)=>t+e.amt,0)*100)/100;
+const TITLES={start:'Start',home:'Home',kids:'Kids',self:'Self',report:'Report'};
+const NAMES={home:'Home',kids:'Kids',self:'Self'};
+const COLORS=['#c8643c','#e5a83b','#7f9c6c','#f2a81d','#7cab3f','#8a62b8','#e2673b','#2aa9c0','#a5854a','#66788a','#b83b3b','#3f9b6d'];
+let page='start',mode='month',period=today().slice(0,7),by='sec';
+const kidName=id=>(D.kids[id]||'Child');
+const inPeriod=p=>D.entries.filter(e=>e.date.startsWith(p));
+const group=(list,key)=>{const g={};list.forEach(e=>{const k=key(e);g[k]=Math.round(((g[k]||0)+e.amt)*100)/100});return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+function start(){
+ if(!D.name)return `<div class="hero"><h1>Welcome to Ghar Hisaab</h1><p>Your home’s money, in one calm place.</p></div><div class="box"><label>What is your name?<input id="nm"></label><button data-a="name">Start</button></div>`;
+ const now=new Date(),list=inPeriod(today().slice(0,7));
+ return `<div class="hero"><h1>Namaste, ${esc(D.name)}</h1><div id="clock"></div></div>
+ <div class="box"><h3>Today’s smile</h3><p>${daily()}</p></div>
+ <div class="box"><h3>How is your day?</h3><div class="row">${['Great','Good','Okay','Tiring'].map(x=>`<button class="mood" data-a="mood" data-v="${x}" aria-pressed="${D.moods[today()]===x}">${x}</button>`).join('')}</div></div>
+ <div class="box"><h3>This month: ${money(sum(list))}</h3>${table(['Area','Spent'],Object.keys(NAMES).map(s=>[NAMES[s],money(sum(list.filter(e=>e.sec===s)))]))}<button data-a="go" data-v="report">See full report</button></div>
+ <button class="small" data-a="rename">Change name</button><p class="mute" id="status">${status}</p><button class="small" data-x="out">Sign out</button>${col?'':'<div class="box"><h3>Backup</h3><button id="backup">Download backup</button><label>Restore from a backup file<input id="restore" type="file" accept=".json"></label></div>'}`;
+}
+function tick(){const c=$('clock');if(c){const d=new Date();c.textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}}
+
+function section(s){
+ const month=today().slice(0,7),list=inPeriod(month).filter(e=>e.sec===s),kids=D.kids.slice(0,D.count);
+ let h=`<h1>${{home:'Home expenses',kids:'Kids’ expenses',self:'Your own expenses'}[s]}</h1><div class="mute">This month: ${money(sum(list))}</div>`;
+ if(s==='kids'){
+  h+=`<div class="box"><h3>Your children</h3><label>How many?<input id="cnt" type="number" min="1" max="10" value="${D.count||''}"></label><div id="names">${nameFields(D.count)}</div><button data-a="kids">Save children</button></div>`;
+  if(!D.count)return h+'<p>Save your children’s names to start adding their expenses.</p>';
+ }
+ const cats=D.cats[s];
+ const rows=cats.map(c=>{const l=list.filter(e=>e.cat===c);return [esc(c),...(s==='kids'?kids.map((k,i)=>money(sum(l.filter(e=>e.kid===i)))):[]),money(sum(l))]});
+ h+=`<div class="box">${table(['Item',...(s==='kids'?kids.map(esc):[]),s==='kids'?'Total':'Spent'],rows)}<div class="row"><input id="newcat" placeholder="New item name" aria-label="New item name"><button data-a="cat">Add item</button></div></div>
+ <div class="box"><h3>Add an expense</h3>${s==='kids'?`<label>Which child?<select id="kid">${kids.map((k,i)=>`<option value="${i}">${esc(k)}</option>`).join('')}</select></label>`:''}
+ <label>Item<select id="cat">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+ <div class="row"><label>Amount (₹)<input id="amt" type="number" min="0" step="any" inputmode="decimal"></label><label>Date<input id="date" type="date" value="${today()}"></label></div>
+ <label>Note (optional)<input id="note"></label><button data-a="add">Save expense</button></div>`;
+ const all=D.entries.filter(e=>e.sec===s).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+ return h+`<div class="box"><h3>Recent entries</h3>${all.length?table(['Entry','Amount'],all.map(e=>[`${esc(e.cat)}<br><span class="mute">${e.date}${s==='kids'?', '+esc(kidName(e.kid)):''}${e.note?', '+esc(e.note):''}</span>`,`${money(e.amt)}<button class="small" data-a="del" data-v="${e.id}" aria-label="Delete entry">✕</button>`])):'<p class="mute">Nothing yet. Add your first expense above.</p>'}</div>`;
+}
+const nameFields=n=>Array.from({length:Math.min(n||0,10)},(_,i)=>`<input class="kn" placeholder="Name of child ${i+1}" aria-label="Name of child ${i+1}" value="${esc(D.kids[i]||'')}">`).join('');
+
+function pie(data){
+ const total=data.reduce((t,d)=>t+d[1],0);let a=0;
+ return `<svg viewBox="-1 -1 2 2" role="img" aria-label="Spending pie chart">${data.map((d,i)=>{const f=d[1]/total,c=COLORS[i%12];if(f>.999)return `<circle r="1" fill="${c}"/>`;const p=x=>[Math.sin(x*2*Math.PI),-Math.cos(x*2*Math.PI)].join(' '),s=a;a+=f;return `<path d="M0 0L${p(s)}A1 1 0 ${f>.5?1:0} 1 ${p(a)}Z" fill="${c}"/>`}).join('')}</svg>`;
+}
+const reportData=()=>{const list=inPeriod(period);return {list,data:group(list,e=>by==='sec'?NAMES[e.sec]:NAMES[e.sec]+': '+e.cat),months:mode==='year'?Array.from({length:12},(_,i)=>{const p=period+'-'+String(i+1).padStart(2,'0');return [new Date(2000,i).toLocaleString('en',{month:'long'}),sum(inPeriod(p))]}):[]}};
+function report(){
+ const {list,data,months}=reportData(),total=sum(list);
+ const years=[...new Set([today().slice(0,4),period.slice(0,4),...D.entries.map(e=>e.date.slice(0,4))])].sort();
+ return `<h1>Report</h1><div class="row"><select id="mode" aria-label="Report type"><option value="month">Monthly</option><option value="year" ${mode==='year'?'selected':''}>Yearly</option></select>
+ ${mode==='month'?`<input id="period" type="month" value="${period}" aria-label="Month">`:`<select id="period" aria-label="Year">${years.map(y=>`<option ${y===period?'selected':''}>${y}</option>`).join('')}</select>`}
+ <select id="by" aria-label="Chart by"><option value="sec">By area</option><option value="cat" ${by==='cat'?'selected':''}>By item</option></select></div>
+ <div class="box"><h2>Total: ${money(total)}</h2>${total>0?pie(data)+table(['Spent on','Amount','Share'],data.map((d,i)=>[`<b style="color:${COLORS[i%12]}">●</b> ${esc(d[0])}`,money(d[1]),Math.round(d[1]/total*100)+'%'])):'<p class="mute">No expenses in this period.</p>'}</div>
+ ${mode==='year'?`<div class="box"><h3>Month by month</h3>${table(['Month','Spent'],months.map(m=>[m[0],money(m[1])]))}</div>`:''}
+ <button data-a="pdf">Download PDF</button>`;
+}
+async function pdf(){
+ try{
+  const {list,data,months}=reportData(),doc=new jspdf.jsPDF();let y=18;
+  const line=(a,b='',size=11)=>{if(y>280){doc.addPage();y=18}doc.setFontSize(size);doc.text(String(a),14,y);doc.text(String(b),196,y,{align:'right'});y+=size*.65};
+  const rs=n=>'Rs '+n.toLocaleString('en-IN');
+  line('Ghar Hisaab report: '+period,'',18);line('Prepared for '+D.name);line('Total spent',rs(sum(list)),14);
+  data.forEach(d=>line(d[0],rs(d[1])));
+  if(months.length){y+=4;line('Month by month','',14);months.forEach(m=>line(m[0],rs(m[1])))}
+  y+=4;line('All entries','',14);
+  [...list].sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>line((e.date+'  '+e.cat+(e.sec==='kids'?' ('+kidName(e.kid)+')':'')).slice(0,75),rs(e.amt)));
+  const filename='ghar-hisaab-'+period+'.pdf';
+  const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+  if(dl)await dl.save({filename,data:doc.output('blob')});else doc.save(filename);
+ }catch(e){const b=document.querySelector('[data-a=pdf]');if(b)b.textContent='PDF not saved. Try again'}
+}
+function render(){
+ if(!ready){$('m').innerHTML=`<p>${status}</p>`;return}
+ $('m').innerHTML=`<button id="retry" data-a="retry" ${failed?'':'hidden'}>Retry saving</button>`+(page==='start'?start():page==='report'?report():section(page));
+ $('n').innerHTML=D.name?Object.entries(TITLES).map(([k,v])=>`<button data-a="go" data-v="${k}" ${k===page?'aria-current="page"':''}>${v}</button>`).join(''):'';
+ tick();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='pdf')return pdf();
+ if(a==='go'){page=v;scrollTo(0,0)}
+ if(a==='name'){const n=$('nm').value.trim();if(!n)return $('nm').focus();D.name=n}
+ if(a==='rename')D.name='';
+ if(a==='mood')D.moods[today()]=v;
+ if(a==='kids'){const f=[...document.querySelectorAll('.kn')];const empty=f.find(i=>!i.value.trim());if(!f.length||empty)return (empty||$('cnt')).focus();f.forEach((i,x)=>D.kids[x]=i.value.trim());D.count=f.length}
+ if(a==='cat'){const n=$('newcat').value.trim();if(!n||D.cats[page].includes(n))return $('newcat').focus();D.cats[page].push(n)}
+ if(a==='add'){const amt=+$('amt').value;if(!(amt>0))return $('amt').focus();if(!$('date').value)return $('date').focus();D.entries.push({id:Date.now(),sec:page,cat:$('cat').value,amt,date:$('date').value,note:$('note').value.trim(),kid:page==='kids'?+$('kid').value:null})}
+ if(a==='del'){if(b.textContent!=='Delete?'){b.textContent='Delete?';return}D.entries=D.entries.filter(x=>x.id!=v)}
+ save();render();
+});
+document.addEventListener('input',e=>{if(e.target.id==='cnt')$('names').innerHTML=nameFields(+e.target.value)});
+document.addEventListener('change',e=>{const {id,value}=e.target;
+ if(id==='mode'){mode=value;period=today().slice(0,mode==='month'?7:4)}else if(id==='period'){if(!value)return;period=value}else if(id==='by')by=value;else return;render()});
+let day=today();setInterval(()=>{tick();if(day!==today()){day=today();if(page==='start')render()}},10000);render();load();
+document.addEventListener('click',e=>{if(e.target.id!=='backup')return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='ghar-hisaab-backup-'+today()+'.json';a.click()});
+document.addEventListener('change',async e=>{if(e.target.id!=='restore'||!e.target.files[0])return;try{const x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.entries)||!x.cats)throw 0;if(!confirm('Replace the data on this device with this backup?'))return;D=x;save();render()}catch(err){alert('This is not a Ghar Hisaab backup file.')}});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script></body></html>
